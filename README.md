@@ -27,10 +27,17 @@ npm test
 | `npm run test:report` | Abre o último relatório        |
 | `npm run lint`        | ESLint e verificação dos tipos |
 
+Para rodar sem depender do site público:
+
+```bash
+docker run -d -p 8080:8080 parasoft/parabank
+BASE_URL=http://localhost:8080 npm test
+```
+
 ## Decisões técnicas
 
 - **Um usuário por teste.** A fixture `usuario` cadastra e loga um usuário novo, então nenhum teste depende dos dados de outro.
-- **Um teste por vez.** O ParaBank é público e bloqueia quem faz muitas requisições seguidas.
+- **ParaBank próprio na pipeline.** O site público bloqueia quem faz muitas requisições seguidas, então o CI sobe a imagem Docker oficial e roda em paralelo. No site público, roda um teste por vez.
 - **Page Objects com locators e ações, testes com verificações.** As verificações usam `expect` do Playwright, que espera a tela ficar pronta.
 - **Sem `networkidle` e sem pausas.** Onde a página carrega dados por AJAX, o teste espera o dado aparecer.
 - **Retry só no CI (2x).** Localmente, um teste instável falha na hora, e assim é corrigido em vez de escondido.
