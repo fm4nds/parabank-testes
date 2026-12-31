@@ -5,6 +5,10 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      repeticoes:
+        description: Quantas vezes repetir cada teste, para medir instabilidade
+        default: '5'
 
 permissions:
   contents: read
@@ -36,7 +40,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Esperar o ParaBank e criar o banco de dados
         run: curl -L --retry 60 --retry-delay 2 --retry-all-errors -sSf -o /dev/null "$BASE_URL/parabank/index.htm"
-      - run: npm test
+      - run: npm test -- --repeat-each=${{ inputs.repeticoes || 1 }} --retries=${{ inputs.repeticoes && '0' || '2' }}
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:

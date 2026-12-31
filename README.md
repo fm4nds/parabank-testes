@@ -37,7 +37,8 @@ BASE_URL=http://localhost:8080 npm test
 ## Decisões técnicas
 
 - **Um usuário por teste.** A fixture `usuario` cadastra e loga um usuário novo, então nenhum teste depende dos dados de outro.
-- **ParaBank próprio na pipeline.** O site público bloqueia quem faz muitas requisições seguidas, então o CI sobe a imagem Docker oficial e roda em paralelo. No site público, roda um teste por vez.
+- **ParaBank próprio na pipeline.** O site público bloqueia quem faz muitas requisições seguidas, então o CI sobe a imagem Docker oficial.
+- **Um teste por vez.** Em paralelo, o ParaBank às vezes recusa um cadastro válido (veja abaixo).
 - **Page Objects com locators e ações, testes com verificações.** As verificações usam `expect` do Playwright, que espera a tela ficar pronta.
 - **Sem `networkidle` e sem pausas.** Onde a página carrega dados por AJAX, o teste espera o dado aparecer.
 - **Retry só no CI (2x).** Localmente, um teste instável falha na hora, e assim é corrigido em vez de escondido.
@@ -45,6 +46,7 @@ BASE_URL=http://localhost:8080 npm test
 
 ## Comportamentos do ParaBank
 
+- Com dois cadastros ao mesmo tempo, um deles pode falhar com "This username already exists", mesmo com usernames únicos.
 - O cadastro não exige telefone.
 - O zip code aceita qualquer texto. O CT-05 documenta isso.
 - Transferir um valor vazio ou com letras mostra um erro interno genérico, sem explicar o problema.

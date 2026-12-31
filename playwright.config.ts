@@ -4,9 +4,9 @@ export default defineConfig({
   testDir: './tests',
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
-  // O ParaBank público bloqueia quem faz muitas requisições seguidas (Cloudflare 1015).
-  workers: process.env.BASE_URL ? 3 : 1,
-  fullyParallel: true,
+  // Dois cadastros simultâneos fazem o ParaBank recusar um deles ("username already exists"),
+  // e o site público bloqueia quem faz muitas requisições seguidas.
+  workers: 1,
   reporter: process.env.CI ? [['html'], ['github']] : 'html',
   timeout: 60000,
   use: {
