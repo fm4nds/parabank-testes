@@ -1,38 +1,37 @@
-import { test, expect } from '@playwright/test';
-import { PaginaTransferencias } from '../pages/PaginaTransferencias';
-import { PaginaCadastro } from '../pages/PaginaCadastro';
-import { gerarDadosCadastro } from '../utils/geradorDadosTeste';
+import { expect, test } from '../fixtures/test';
 
-test.describe('Transferências - ParaBank', () => {
-  let paginaTransferencias: PaginaTransferencias;
-  let paginaCadastro: PaginaCadastro;
-  let dadosUsuario: Record<string, string>;
+test.describe('Transferências', () => {
+  test.beforeEach(async ({ usuario }) => {
+    expect(usuario.username).toBeTruthy();
+  });
 
-  test.beforeEach(async ({ page }) => {
-    paginaTransferencias = new PaginaTransferencias(page);
-    paginaCadastro = new PaginaCadastro(page);
+  test(
+    'CT-01 - Deve transferir entre contas',
+    { tag: '@smoke' },
+    async ({ paginaContas, paginaTransferencias }) => {
+      const contaNova = await paginaContas.abrirConta('SAVINGS');
+      await paginaTransferencias.abrir();
 
-    if (!dadosUsuario) {
-      await paginaCadastro.navegar();
-      dadosUsuario = gerarDadosCadastro();
-      await paginaCadastro.cadastrar(dadosUsuario);
+      const { origem } = await paginaTransferencias.transferir('50', contaNova);
+
+      await expect(paginaTransferencias.tituloSucesso).toBeVisible();
+      await expect(paginaTransferencias.resultado).toContainText(
+        `$50.00 has been transferred from account #${origem} to account #${contaNova}`
+      );
     }
+  );
 
-    await paginaTransferencias.navegar();
-  });
+  for (const [ct, descricao, valor] of [
+    ['CT-02', 'vazio', ''],
+    ['CT-03', 'com letras', 'abc'],
+  ]) {
+    test(`${ct} - Deve recusar valor ${descricao}`, async ({ paginaTransferencias }) => {
+      await paginaTransferencias.abrir();
 
-  test('CT-01 - Deve transferir valor válido e validar mensagem de sucesso', async () => {
-    await paginaTransferencias.transferirValor('100');
-    expect(await paginaTransferencias.verificarTransferenciaComSucesso()).toBe(true);
-  });
+      await paginaTransferencias.transferir(valor);
 
-  test('CT-02 - Deve clicar em Transfer sem preencher e validar erro', async () => {
-    await paginaTransferencias.submeter();
-    expect(await paginaTransferencias.verificarErroTransferencia()).toBe(true);
-  });
-
-  test('CT-03 - Deve preencher com letras e validar erro', async () => {
-    await paginaTransferencias.transferirValor('abc');
-    expect(await paginaTransferencias.verificarErroTransferencia()).toBe(true);
-  });
+      await expect(paginaTransferencias.tituloErro).toBeVisible();
+      await expect(paginaTransferencias.tituloSucesso).toBeHidden();
+    });
+  }
 });

@@ -1,75 +1,38 @@
-import { Page, Locator } from '@playwright/test';
-import { BasePage } from './BasePage';
+import { expect, type Locator, type Page } from '@playwright/test';
 
-export class PaginaTransferencias extends BasePage {
-  readonly inputAmount: Locator;
-  readonly selectContaOrigem: Locator;
-  readonly selectContaDestino: Locator;
-  readonly botaoTransferir: Locator;
-  readonly resultadoTransferencia: Locator;
+export class PaginaTransferencias {
+  readonly tituloSucesso: Locator;
+  readonly resultado: Locator;
+  readonly tituloErro: Locator;
+  private readonly inputValor: Locator;
+  private readonly selectOrigem: Locator;
+  private readonly selectDestino: Locator;
+  private readonly botaoTransferir: Locator;
 
-  constructor(page: Page) {
-    super(page);
-    this.inputAmount = page.locator('#amount');
-    this.selectContaOrigem = page.locator('select#fromAccountId');
-    this.selectContaDestino = page.locator('select#toAccountId');
-    this.botaoTransferir = page.locator('input[type="submit"][value="Transfer"]');
-    this.resultadoTransferencia = page.locator('#showResult');
+  constructor(private readonly page: Page) {
+    this.resultado = page.locator('#showResult');
+    this.tituloSucesso = page.getByRole('heading', { name: 'Transfer Complete!' });
+    this.tituloErro = page.getByRole('heading', { name: 'Error!' });
+    this.inputValor = page.locator('#amount');
+    this.selectOrigem = page.locator('#fromAccountId');
+    this.selectDestino = page.locator('#toAccountId');
+    this.botaoTransferir = page.getByRole('button', { name: 'Transfer' });
   }
 
-  async navegar(): Promise<void> {
+  async abrir(): Promise<void> {
     await this.page.goto('/parabank/transfer.htm');
-    await this.page.waitForLoadState('networkidle');
+    await expect(this.selectOrigem.locator('option')).not.toHaveCount(0);
   }
 
-  async preencherValor(valor: string): Promise<void> {
-    await this.inputAmount.fill(valor);
-  }
-
-  async selecionarContaOrigem(accountId: string): Promise<void> {
-    await this.selectContaOrigem.selectOption(accountId);
-  }
-
-  async selecionarContaDestino(accountId: string): Promise<void> {
-    await this.selectContaDestino.selectOption(accountId);
-  }
-
-  async submeter(): Promise<void> {
+  /** Transfere e devolve as contas usadas. */
+  async transferir(valor: string, destino?: string): Promise<{ origem: string; destino: string }> {
+    await this.inputValor.fill(valor);
+    if (destino) await this.selectDestino.selectOption(destino);
+    const contas = {
+      origem: await this.selectOrigem.inputValue(),
+      destino: await this.selectDestino.inputValue(),
+    };
     await this.botaoTransferir.click();
-    await this.page.waitForLoadState('networkidle');
-  }
-
-  async obterTextoResultadoTransferencia(): Promise<string> {
-    const isVisible = await this.resultadoTransferencia.isVisible().catch(() => false);
-    if (!isVisible) return '';
-    return (await this.resultadoTransferencia.locator('h1').textContent()) || '';
-  }
-
-  async transferirValor(valor: string): Promise<void> {
-    await this.preencherValor(valor);
-    await this.submeter();
-  }
-
-  async verificarTransferenciaComSucesso(): Promise<boolean> {
-    await this.page.waitForLoadState('networkidle');
-    try {
-      const textoResultado = await this.obterTextoResultadoTransferencia();
-      const mensagem = await this.obterMensagem();
-      return (
-        textoResultado.includes('Transfer Complete!') ||
-        mensagem.includes('Transfer Complete!') ||
-        mensagem.includes('has been transferred from account') ||
-        mensagem.includes('Amount')
-      );
-    } catch {
-      return false;
-    }
-  }
-
-  async verificarErroTransferencia(): Promise<boolean> {
-    await this.botaoTransferir.click({ force: true });
-    await this.page.waitForLoadState('networkidle');
-    const mensagem = await this.obterMensagem();
-    return mensagem.includes('Error!') || mensagem.includes('Amount');
+    return contas;
   }
 }

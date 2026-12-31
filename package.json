@@ -1,13 +1,14 @@
 {
   "name": "parabank-testes",
   "version": "1.0.0",
-  "main": "index.js",
   "scripts": {
-    "test": "npx playwright test",
-    "test:ci": "npx playwright test --reporter=html,github",
+    "test": "playwright test",
     "format": "prettier --write \"**/*.{ts,js,json,md}\"",
     "format:check": "prettier --check \"**/*.{ts,js,json,md}\"",
-    "prepare": "husky"
+    "prepare": "husky",
+    "test:smoke": "playwright test --grep @smoke",
+    "lint": "eslint . && tsc",
+    "test:report": "playwright show-report"
   },
   "lint-staged": {
     "*.{ts,js,json,md}": [
@@ -15,17 +16,22 @@
     ]
   },
   "keywords": [],
-  "author": "",
+  "author": "Amanda Galindo",
   "license": "ISC",
-  "description": "",
+  "description": "Testes E2E do ParaBank com Playwright e TypeScript",
   "devDependencies": {
     "@commitlint/cli": "^20.2.0",
     "@commitlint/config-conventional": "^20.2.0",
+    "@eslint/js": "^10.0.1",
     "@faker-js/faker": "^10.1.0",
-    "@playwright/test": "^1.57.0",
+    "@playwright/test": "^1.66.1",
     "@types/node": "^25.0.3",
+    "eslint": "^10.17.0",
+    "eslint-plugin-playwright": "^2.12.3",
     "husky": "^9.1.7",
     "lint-staged": "^16.2.7",
-    "prettier": "^3.7.4"
+    "prettier": "^3.7.4",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.79.0"
   }
 }

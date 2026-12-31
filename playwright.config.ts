@@ -2,15 +2,16 @@ import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
   testDir: './tests',
-  fullyParallel: true,
   forbidOnly: !!process.env.CI,
-  retries: 5,
-  workers: process.env.CI ? 1 : undefined,
+  retries: process.env.CI ? 2 : 0,
+  // O ParaBank é público e bloqueia quem faz muitas requisições seguidas (Cloudflare 1015).
+  workers: 1,
   reporter: process.env.CI ? [['html'], ['github']] : 'html',
   timeout: 60000,
   use: {
-    baseURL: 'https://parabank.parasoft.com',
+    baseURL: process.env.BASE_URL ?? 'https://parabank.parasoft.com',
     trace: 'on-first-retry',
+    screenshot: 'only-on-failure',
   },
   expect: {
     timeout: 15000,
