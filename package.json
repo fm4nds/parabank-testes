@@ -16,7 +16,7 @@
     ]
   },
   "keywords": [],
-  "author": "Amanda Galindo",
+  "author": "Amanda Lima",
   "license": "ISC",
   "description": "Testes E2E do ParaBank com Playwright e TypeScript",
   "devDependencies": {
