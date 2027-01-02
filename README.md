@@ -1,19 +1,19 @@
-# ParaBank: testes E2E
+# ParaBank E2E tests
 
-Testes de ponta a ponta do [ParaBank](https://parabank.parasoft.com), um banco de demonstração, com Playwright e TypeScript.
+End-to-end tests for [ParaBank](https://parabank.parasoft.com), a demo bank, written with Playwright and TypeScript. Each test that needs a user registers its own, and CI runs against its own copy of the bank in Docker.
 
-**[Ver o relatório mais recente](https://fm4nds.github.io/parabank-testes/)**, publicado pelo GitHub Actions a cada execução na `main`.
+**[See the latest report](https://fm4nds.github.io/parabank-e2e-tests/)**, published by GitHub Actions after each run on `main`.
 
-## O que é testado
+## What is covered
 
-| Área           | Cenários                                                                             |
-| -------------- | ------------------------------------------------------------------------------------ |
-| Cadastro       | Sucesso, campos obrigatórios, senhas diferentes, username repetido, formatos de zip  |
-| Login          | Sucesso, senha incorreta, usuário inexistente, campos vazios                         |
-| Contas         | Abertura de Savings e Checking, conta nova no resumo                                 |
-| Transferências | Transferência entre contas com valor, origem e destino conferidos; valores inválidos |
+| Area         | Scenarios                                                                             |
+| ------------ | ------------------------------------------------------------------------------------- |
+| Registration | Success, required fields, passwords that do not match, repeated username, zip formats |
+| Login        | Success, wrong password, unknown user, empty fields                                   |
+| Accounts     | Opening Savings and Checking accounts, new account in the overview                    |
+| Transfers    | Transfer between accounts, checking amount, source and destination; invalid amounts   |
 
-## Como executar
+## Running
 
 ```bash
 npm install
@@ -21,41 +21,45 @@ npx playwright install chromium
 npm test
 ```
 
-| Comando               | O que faz                      |
+| Command               | What it does                   |
 | --------------------- | ------------------------------ |
-| `npm run test:smoke`  | Roda só os testes `@smoke`     |
-| `npm run test:report` | Abre o último relatório        |
-| `npm run lint`        | ESLint e verificação dos tipos |
+| `npm run test:smoke`  | Runs only the `@smoke` tests   |
+| `npm run test:report` | Opens the last report          |
+| `npm run lint`        | Runs ESLint and the type check |
 
-Para rodar sem depender do site público:
+To run without the public site:
 
 ```bash
 docker run -d -p 8080:8080 parasoft/parabank
 BASE_URL=http://localhost:8080 npm test
 ```
 
-## Decisões técnicas
+## Decisions
 
-- **Um usuário por teste.** A fixture `usuario` cadastra e loga um usuário novo, então nenhum teste depende dos dados de outro.
-- **ParaBank próprio na pipeline.** O site público bloqueia quem faz muitas requisições seguidas, então o CI sobe a imagem Docker oficial.
-- **Um teste por vez.** Em paralelo, o ParaBank às vezes recusa um cadastro válido (veja abaixo).
-- **Page Objects com locators e ações, testes com verificações.** As verificações usam `expect` do Playwright, que espera a tela ficar pronta.
-- **Sem `networkidle` e sem pausas.** Onde a página carrega dados por AJAX, o teste espera o dado aparecer.
-- **Retry só no CI (2x).** Localmente, um teste instável falha na hora, e assim é corrigido em vez de escondido.
-- **A pipeline falha quando um teste falha.** O relatório é publicado mesmo assim.
+- **One user per test.** The `user` fixture registers and logs in a new user, so no test depends on data from another.
+- **Its own ParaBank in the pipeline.** The public site blocks clients that send many requests in a row, so CI starts the official Docker image.
+- **One test at a time.** In parallel, ParaBank sometimes rejects a valid registration (see below).
+- **Page objects hold locators and actions, tests hold assertions.** Assertions use Playwright's `expect`, which waits for the screen to be ready.
+- **No `networkidle` and no fixed waits.** Where the page loads data over AJAX, the test waits for the data to appear.
+- **Retries only in CI (2x).** Locally, a flaky test fails right away, so it gets fixed instead of hidden.
+- **The pipeline fails when a test fails.** The report is published anyway.
 
-## Comportamentos do ParaBank
+## ParaBank behaviours found
 
-- Com dois cadastros ao mesmo tempo, um deles pode falhar com "This username already exists", mesmo com usernames únicos.
-- O cadastro não exige telefone.
-- O zip code aceita qualquer texto. O CT-05 documenta isso.
-- Transferir um valor vazio ou com letras mostra um erro interno genérico, sem explicar o problema.
+- When two users register at the same time, one can fail with "This username already exists", even if both usernames are unique.
+- Registration does not require a phone number.
+- The zip code accepts any text. TC-05 documents this.
+- Transferring an empty amount or letters shows a generic internal error that does not explain the problem.
 
-## Estrutura
+## Structure
 
 ```
-fixtures/   # páginas prontas e usuário logado
+fixtures/   # pages ready to use and a logged-in user
 pages/      # page objects
-tests/      # testes
-utils/      # geração de dados
+tests/      # tests
+utils/      # test data generation
 ```
+
+---
+
+Made by [Amanda Lima](https://fm4nds.github.io/en/), Senior QA Engineer.

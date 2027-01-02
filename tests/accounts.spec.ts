@@ -1,31 +1,31 @@
 import { expect, test } from '../fixtures/test';
-import { type TipoConta } from '../pages/PaginaContas';
+import { type AccountType } from '../pages/AccountsPage';
 
-// A fixture usuario faz o cadastro e o login antes de cada teste.
-test.describe('Contas', () => {
-  test.beforeEach(async ({ usuario }) => {
-    expect(usuario.username).toBeTruthy();
+// The user fixture registers and logs in before each test.
+test.describe('Accounts', () => {
+  test.beforeEach(async ({ user }) => {
+    expect(user.username).toBeTruthy();
   });
 
-  for (const [ct, tipo] of [
-    ['CT-01', 'SAVINGS'],
-    ['CT-02', 'CHECKING'],
-  ] as [string, TipoConta][]) {
-    test(`${ct} - Deve abrir conta ${tipo}`, async ({ paginaContas }) => {
-      const conta = await paginaContas.abrirConta(tipo);
+  for (const [id, type] of [
+    ['TC-01', 'SAVINGS'],
+    ['TC-02', 'CHECKING'],
+  ] as [string, AccountType][]) {
+    test(`${id} - Should open a ${type} account`, async ({ accountsPage }) => {
+      const account = await accountsPage.openAccount(type);
 
-      await expect(paginaContas.tituloContaAberta).toBeVisible();
-      await paginaContas.novaConta.click();
-      await expect(paginaContas.tipoContaDetalhe).toHaveText(tipo);
-      expect(conta).toMatch(/^\d+$/);
+      await expect(accountsPage.accountOpenedHeading).toBeVisible();
+      await accountsPage.newAccountNumber.click();
+      await expect(accountsPage.accountTypeDetail).toHaveText(type);
+      expect(account).toMatch(/^\d+$/);
     });
   }
 
-  test('CT-03 - Deve listar a conta nova no resumo', async ({ paginaContas }) => {
-    const conta = await paginaContas.abrirConta('SAVINGS');
+  test('TC-03 - Should list the new account in the overview', async ({ accountsPage }) => {
+    const account = await accountsPage.openAccount('SAVINGS');
 
-    await paginaContas.abrirResumo();
+    await accountsPage.openOverview();
 
-    await expect(paginaContas.contaNoResumo(conta)).toBeVisible();
+    await expect(accountsPage.accountInOverview(account)).toBeVisible();
   });
 });

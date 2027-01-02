@@ -1,7 +1,7 @@
 import { type Locator, type Page } from '@playwright/test';
-import { type DadosCadastro } from '../utils/geradorDadosTeste';
+import { type RegistrationData } from '../utils/testData';
 
-const IDS_CAMPOS: Record<keyof DadosCadastro, string> = {
+const FIELD_IDS: Record<keyof RegistrationData, string> = {
   firstName: 'customer.firstName',
   lastName: 'customer.lastName',
   address: 'customer.address.street',
@@ -15,32 +15,32 @@ const IDS_CAMPOS: Record<keyof DadosCadastro, string> = {
   repeatedPassword: 'repeatedPassword',
 };
 
-export class PaginaCadastro {
-  readonly botaoRegistrar: Locator;
-  readonly mensagemSucesso: Locator;
+export class RegistrationPage {
+  readonly registerButton: Locator;
+  readonly successMessage: Locator;
 
   constructor(private readonly page: Page) {
-    this.botaoRegistrar = page.getByRole('button', { name: 'Register' });
-    this.mensagemSucesso = page.getByText('Your account was created successfully');
+    this.registerButton = page.getByRole('button', { name: 'Register' });
+    this.successMessage = page.getByText('Your account was created successfully');
   }
 
-  // O HTML do ParaBank não associa <label> aos campos, então o id é o seletor mais estável.
-  campo(nome: keyof DadosCadastro): Locator {
-    return this.page.locator(`[id="${IDS_CAMPOS[nome]}"]`);
+  // ParaBank's HTML does not link a <label> to each field, so the id is the most stable selector.
+  field(name: keyof RegistrationData): Locator {
+    return this.page.locator(`[id="${FIELD_IDS[name]}"]`);
   }
 
-  erro(nome: keyof DadosCadastro): Locator {
-    return this.page.locator(`[id="${IDS_CAMPOS[nome]}.errors"]`);
+  error(name: keyof RegistrationData): Locator {
+    return this.page.locator(`[id="${FIELD_IDS[name]}.errors"]`);
   }
 
-  async abrir(): Promise<void> {
+  async open(): Promise<void> {
     await this.page.goto('/parabank/register.htm');
   }
 
-  async cadastrar(dados: DadosCadastro): Promise<void> {
-    for (const nome of Object.keys(IDS_CAMPOS) as (keyof DadosCadastro)[]) {
-      await this.campo(nome).fill(dados[nome]);
+  async register(data: RegistrationData): Promise<void> {
+    for (const name of Object.keys(FIELD_IDS) as (keyof RegistrationData)[]) {
+      await this.field(name).fill(data[name]);
     }
-    await this.botaoRegistrar.click();
+    await this.registerButton.click();
   }
 }

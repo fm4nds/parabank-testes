@@ -1,23 +1,27 @@
 import { expect, test } from '../fixtures/test';
-import { gerarDadosCadastro, gerarSenha, type DadosCadastro } from '../utils/geradorDadosTeste';
+import {
+  generateRegistrationData,
+  generatePassword,
+  type RegistrationData,
+} from '../utils/testData';
 
-test.describe('Cadastro', () => {
-  test.beforeEach(async ({ paginaCadastro }) => {
-    await paginaCadastro.abrir();
+test.describe('Registration', () => {
+  test.beforeEach(async ({ registrationPage }) => {
+    await registrationPage.open();
   });
 
-  test('CT-01 - Deve cadastrar um usuário', { tag: '@smoke' }, async ({ page, paginaCadastro }) => {
-    const dados = gerarDadosCadastro();
+  test('TC-01 - Should register a user', { tag: '@smoke' }, async ({ page, registrationPage }) => {
+    const data = generateRegistrationData();
 
-    await paginaCadastro.cadastrar(dados);
+    await registrationPage.register(data);
 
-    await expect(paginaCadastro.mensagemSucesso).toBeVisible();
-    await expect(page.getByRole('heading', { name: `Welcome ${dados.username}` })).toBeVisible();
+    await expect(registrationPage.successMessage).toBeVisible();
+    await expect(page.getByRole('heading', { name: `Welcome ${data.username}` })).toBeVisible();
   });
 
-  test('CT-02 - Deve exigir os campos obrigatórios', async ({ paginaCadastro }) => {
-    // phoneNumber fica de fora porque o ParaBank não o exige.
-    const obrigatorios: (keyof DadosCadastro)[] = [
+  test('TC-02 - Should require the mandatory fields', async ({ registrationPage }) => {
+    // phoneNumber is left out because ParaBank does not require it.
+    const requiredFields: (keyof RegistrationData)[] = [
       'firstName',
       'lastName',
       'address',
@@ -30,39 +34,43 @@ test.describe('Cadastro', () => {
       'repeatedPassword',
     ];
 
-    await paginaCadastro.botaoRegistrar.click();
+    await registrationPage.registerButton.click();
 
-    for (const campo of obrigatorios) {
-      await expect.soft(paginaCadastro.erro(campo)).toContainText('is required');
+    for (const field of requiredFields) {
+      await expect.soft(registrationPage.error(field)).toContainText('is required');
     }
   });
 
-  test('CT-03 - Deve recusar senha diferente da confirmação', async ({ paginaCadastro }) => {
-    await paginaCadastro.cadastrar(gerarDadosCadastro({ repeatedPassword: gerarSenha() }));
+  test('TC-03 - Should reject a password that does not match the confirmation', async ({
+    registrationPage,
+  }) => {
+    await registrationPage.register(
+      generateRegistrationData({ repeatedPassword: generatePassword() })
+    );
 
-    await expect(paginaCadastro.erro('repeatedPassword')).toHaveText('Passwords did not match.');
+    await expect(registrationPage.error('repeatedPassword')).toHaveText('Passwords did not match.');
   });
 
   for (const zipCode of ['123', '12345-6789-0', 'ABCDE']) {
-    test(`CT-05 - Deve aceitar o zip code "${zipCode}" sem validar o formato`, async ({
-      paginaCadastro,
+    test(`TC-05 - Should accept the zip code "${zipCode}" without checking its format`, async ({
+      registrationPage,
     }) => {
-      await paginaCadastro.cadastrar(gerarDadosCadastro({ zipCode }));
+      await registrationPage.register(generateRegistrationData({ zipCode }));
 
-      await expect(paginaCadastro.mensagemSucesso).toBeVisible();
+      await expect(registrationPage.successMessage).toBeVisible();
     });
   }
 });
 
-test('CT-04 - Deve recusar um username que já existe', async ({
-  usuario,
-  paginaCadastro,
-  paginaLogin,
+test('TC-04 - Should reject a username that already exists', async ({
+  user,
+  registrationPage,
+  loginPage,
 }) => {
-  await paginaLogin.sair();
-  await paginaCadastro.abrir();
+  await loginPage.logOut();
+  await registrationPage.open();
 
-  await paginaCadastro.cadastrar(gerarDadosCadastro({ username: usuario.username }));
+  await registrationPage.register(generateRegistrationData({ username: user.username }));
 
-  await expect(paginaCadastro.erro('username')).toHaveText('This username already exists.');
+  await expect(registrationPage.error('username')).toHaveText('This username already exists.');
 });

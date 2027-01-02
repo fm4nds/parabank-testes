@@ -1,5 +1,5 @@
 {
-  "name": "parabank-testes",
+  "name": "parabank-e2e-tests",
   "version": "1.0.0",
   "scripts": {
     "test": "playwright test",
@@ -18,7 +18,7 @@
   "keywords": [],
   "author": "Amanda Lima",
   "license": "ISC",
-  "description": "Testes E2E do ParaBank com Playwright e TypeScript",
+  "description": "E2E tests for ParaBank with Playwright and TypeScript",
   "devDependencies": {
     "@commitlint/cli": "^20.2.0",
     "@commitlint/config-conventional": "^20.2.0",

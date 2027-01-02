@@ -1,30 +1,30 @@
 import { test as base, expect } from '@playwright/test';
-import { PaginaCadastro } from '../pages/PaginaCadastro';
-import { PaginaContas } from '../pages/PaginaContas';
-import { PaginaLogin } from '../pages/PaginaLogin';
-import { PaginaTransferencias } from '../pages/PaginaTransferencias';
-import { gerarDadosCadastro, type DadosCadastro } from '../utils/geradorDadosTeste';
+import { RegistrationPage } from '../pages/RegistrationPage';
+import { AccountsPage } from '../pages/AccountsPage';
+import { LoginPage } from '../pages/LoginPage';
+import { TransferPage } from '../pages/TransferPage';
+import { generateRegistrationData, type RegistrationData } from '../utils/testData';
 
 interface Fixtures {
-  paginaCadastro: PaginaCadastro;
-  paginaLogin: PaginaLogin;
-  paginaContas: PaginaContas;
-  paginaTransferencias: PaginaTransferencias;
-  /** Usuário novo, já cadastrado e logado. Cada teste recebe o seu. */
-  usuario: DadosCadastro;
+  registrationPage: RegistrationPage;
+  loginPage: LoginPage;
+  accountsPage: AccountsPage;
+  transferPage: TransferPage;
+  /** A new user, already registered and logged in. Each test gets its own. */
+  user: RegistrationData;
 }
 
 export const test = base.extend<Fixtures>({
-  paginaCadastro: async ({ page }, use) => use(new PaginaCadastro(page)),
-  paginaLogin: async ({ page }, use) => use(new PaginaLogin(page)),
-  paginaContas: async ({ page }, use) => use(new PaginaContas(page)),
-  paginaTransferencias: async ({ page }, use) => use(new PaginaTransferencias(page)),
-  usuario: async ({ paginaCadastro }, use) => {
-    const dados = gerarDadosCadastro();
-    await paginaCadastro.abrir();
-    await paginaCadastro.cadastrar(dados);
-    await expect(paginaCadastro.mensagemSucesso).toBeVisible();
-    await use(dados);
+  registrationPage: async ({ page }, use) => use(new RegistrationPage(page)),
+  loginPage: async ({ page }, use) => use(new LoginPage(page)),
+  accountsPage: async ({ page }, use) => use(new AccountsPage(page)),
+  transferPage: async ({ page }, use) => use(new TransferPage(page)),
+  user: async ({ registrationPage }, use) => {
+    const data = generateRegistrationData();
+    await registrationPage.open();
+    await registrationPage.register(data);
+    await expect(registrationPage.successMessage).toBeVisible();
+    await use(data);
   },
 });
 

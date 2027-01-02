@@ -1,37 +1,37 @@
 import { expect, test } from '../fixtures/test';
 
-test.describe('Transferências', () => {
-  test.beforeEach(async ({ usuario }) => {
-    expect(usuario.username).toBeTruthy();
+test.describe('Transfers', () => {
+  test.beforeEach(async ({ user }) => {
+    expect(user.username).toBeTruthy();
   });
 
   test(
-    'CT-01 - Deve transferir entre contas',
+    'TC-01 - Should transfer between accounts',
     { tag: '@smoke' },
-    async ({ paginaContas, paginaTransferencias }) => {
-      const contaNova = await paginaContas.abrirConta('SAVINGS');
-      await paginaTransferencias.abrir();
+    async ({ accountsPage, transferPage }) => {
+      const newAccount = await accountsPage.openAccount('SAVINGS');
+      await transferPage.open();
 
-      const { origem } = await paginaTransferencias.transferir('50', contaNova);
+      const { fromAccount } = await transferPage.transfer('50', newAccount);
 
-      await expect(paginaTransferencias.tituloSucesso).toBeVisible();
-      await expect(paginaTransferencias.resultado).toContainText(
-        `$50.00 has been transferred from account #${origem} to account #${contaNova}`
+      await expect(transferPage.successHeading).toBeVisible();
+      await expect(transferPage.result).toContainText(
+        `$50.00 has been transferred from account #${fromAccount} to account #${newAccount}`
       );
     }
   );
 
-  for (const [ct, descricao, valor] of [
-    ['CT-02', 'vazio', ''],
-    ['CT-03', 'com letras', 'abc'],
+  for (const [id, description, amount] of [
+    ['TC-02', 'an empty', ''],
+    ['TC-03', 'a non-numeric', 'abc'],
   ]) {
-    test(`${ct} - Deve recusar valor ${descricao}`, async ({ paginaTransferencias }) => {
-      await paginaTransferencias.abrir();
+    test(`${id} - Should reject ${description} amount`, async ({ transferPage }) => {
+      await transferPage.open();
 
-      await paginaTransferencias.transferir(valor);
+      await transferPage.transfer(amount);
 
-      await expect(paginaTransferencias.tituloErro).toBeVisible();
-      await expect(paginaTransferencias.tituloSucesso).toBeHidden();
+      await expect(transferPage.errorHeading).toBeVisible();
+      await expect(transferPage.successHeading).toBeHidden();
     });
   }
 });

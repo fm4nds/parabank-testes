@@ -1,40 +1,40 @@
 import { expect, test } from '../fixtures/test';
-import { gerarSenha, gerarUsername } from '../utils/geradorDadosTeste';
+import { generatePassword, generateUsername } from '../utils/testData';
 
 test.describe('Login', () => {
   test(
-    'CT-01 - Deve entrar com credenciais válidas',
+    'TC-01 - Should log in with valid credentials',
     { tag: '@smoke' },
-    async ({ usuario, paginaLogin, paginaContas }) => {
-      await paginaLogin.sair();
+    async ({ user, loginPage, accountsPage }) => {
+      await loginPage.logOut();
 
-      await paginaLogin.entrar(usuario.username, usuario.password);
+      await loginPage.logIn(user.username, user.password);
 
-      await expect(paginaContas.tituloResumo).toBeVisible();
+      await expect(accountsPage.overviewHeading).toBeVisible();
     }
   );
 
-  test('CT-02 - Deve recusar senha incorreta', async ({ usuario, paginaLogin }) => {
-    await paginaLogin.sair();
+  test('TC-02 - Should reject a wrong password', async ({ user, loginPage }) => {
+    await loginPage.logOut();
 
-    await paginaLogin.entrar(usuario.username, gerarSenha());
+    await loginPage.logIn(user.username, generatePassword());
 
-    await expect(paginaLogin.erro).toHaveText('The username and password could not be verified.');
+    await expect(loginPage.error).toHaveText('The username and password could not be verified.');
   });
 
-  test('CT-03 - Deve recusar usuário inexistente', async ({ paginaLogin }) => {
-    await paginaLogin.abrir();
+  test('TC-03 - Should reject an unknown user', async ({ loginPage }) => {
+    await loginPage.open();
 
-    await paginaLogin.entrar(gerarUsername(), gerarSenha());
+    await loginPage.logIn(generateUsername(), generatePassword());
 
-    await expect(paginaLogin.erro).toHaveText('The username and password could not be verified.');
+    await expect(loginPage.error).toHaveText('The username and password could not be verified.');
   });
 
-  test('CT-04 - Deve exigir usuário e senha', async ({ paginaLogin }) => {
-    await paginaLogin.abrir();
+  test('TC-04 - Should require a username and password', async ({ loginPage }) => {
+    await loginPage.open();
 
-    await paginaLogin.entrar('', '');
+    await loginPage.logIn('', '');
 
-    await expect(paginaLogin.erro).toHaveText('Please enter a username and password.');
+    await expect(loginPage.error).toHaveText('Please enter a username and password.');
   });
 });

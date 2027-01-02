@@ -4,8 +4,8 @@ export default defineConfig({
   testDir: './tests',
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
-  // Dois cadastros simultâneos fazem o ParaBank recusar um deles ("username already exists"),
-  // e o site público bloqueia quem faz muitas requisições seguidas.
+  // When two users register at the same time, ParaBank may reject one ("username already exists"),
+  // and the public site blocks clients that send many requests in a row.
   workers: 1,
   reporter: process.env.CI ? [['html'], ['github']] : 'html',
   timeout: 60000,

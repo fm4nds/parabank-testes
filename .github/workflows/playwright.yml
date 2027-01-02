@@ -1,4 +1,4 @@
-name: Testes E2E
+name: E2E tests
 
 on:
   push:
@@ -6,8 +6,8 @@ on:
   pull_request:
   workflow_dispatch:
     inputs:
-      repeticoes:
-        description: Quantas vezes repetir cada teste, para medir instabilidade
+      repetitions:
+        description: How many times to repeat each test, to measure flakiness
         default: '5'
 
 permissions:
@@ -20,7 +20,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    # O site público limita acessos, então a pipeline sobe o próprio ParaBank.
+    # The public site limits traffic, so the pipeline starts its own ParaBank.
     services:
       parabank:
         image: parasoft/parabank
@@ -38,9 +38,9 @@ jobs:
       - run: npm run lint
       - run: npm run format:check
       - run: npx playwright install --with-deps chromium
-      - name: Esperar o ParaBank e criar o banco de dados
+      - name: Wait for ParaBank and create the database
         run: curl -L --retry 60 --retry-delay 2 --retry-all-errors -sSf -o /dev/null "$BASE_URL/parabank/index.htm"
-      - run: npm test -- --repeat-each=${{ inputs.repeticoes || 1 }} --retries=${{ inputs.repeticoes && '0' || '2' }}
+      - run: npm test -- --repeat-each=${{ inputs.repetitions || 1 }} --retries=${{ inputs.repetitions && '0' || '2' }}
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
@@ -48,7 +48,7 @@ jobs:
           path: playwright-report/
           retention-days: 30
 
-  # Publica o relatório da execução acima, inclusive quando há falha.
+  # Publishes the report from the run above, including when tests fail.
   publish-report:
     needs: test
     if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}

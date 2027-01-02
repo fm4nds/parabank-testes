@@ -1,6 +1,6 @@
 import { faker } from '@faker-js/faker';
 
-export interface DadosCadastro {
+export interface RegistrationData {
   firstName: string;
   lastName: string;
   address: string;
@@ -14,8 +14,10 @@ export interface DadosCadastro {
   repeatedPassword: string;
 }
 
-export function gerarDadosCadastro(sobrescrever: Partial<DadosCadastro> = {}): DadosCadastro {
-  const password = gerarSenha();
+export function generateRegistrationData(
+  overrides: Partial<RegistrationData> = {}
+): RegistrationData {
+  const password = generatePassword();
   return {
     firstName: faker.person.firstName(),
     lastName: faker.person.lastName(),
@@ -25,18 +27,18 @@ export function gerarDadosCadastro(sobrescrever: Partial<DadosCadastro> = {}): D
     zipCode: faker.location.zipCode(),
     phoneNumber: faker.string.numeric(11),
     ssn: faker.string.numeric(9),
-    username: gerarUsername(),
+    username: generateUsername(),
     password,
     repeatedPassword: password,
-    ...sobrescrever,
+    ...overrides,
   };
 }
 
-export function gerarSenha(): string {
+export function generatePassword(): string {
   return faker.internet.password({ length: 12 });
 }
 
-/** O banco é compartilhado, então o username precisa ser único. */
-export function gerarUsername(): string {
+/** The database is shared, so the username must be unique. */
+export function generateUsername(): string {
   return `usr${faker.string.alphanumeric({ length: 12, casing: 'lower' })}`;
 }

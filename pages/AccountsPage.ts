@@ -1,42 +1,42 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 
-export type TipoConta = 'CHECKING' | 'SAVINGS';
+export type AccountType = 'CHECKING' | 'SAVINGS';
 
-export class PaginaContas {
-  readonly tituloResumo: Locator;
-  readonly tituloContaAberta: Locator;
-  readonly novaConta: Locator;
-  readonly tipoContaDetalhe: Locator;
-  private readonly selectTipo: Locator;
-  private readonly selectContaOrigem: Locator;
-  private readonly botaoAbrir: Locator;
+export class AccountsPage {
+  readonly overviewHeading: Locator;
+  readonly accountOpenedHeading: Locator;
+  readonly newAccountNumber: Locator;
+  readonly accountTypeDetail: Locator;
+  private readonly typeSelect: Locator;
+  private readonly fromAccountSelect: Locator;
+  private readonly openAccountButton: Locator;
 
   constructor(private readonly page: Page) {
-    this.tituloResumo = page.getByRole('heading', { name: 'Accounts Overview' });
-    this.tituloContaAberta = page.getByRole('heading', { name: 'Account Opened!' });
-    this.novaConta = page.locator('#newAccountId');
-    this.tipoContaDetalhe = page.locator('#accountType');
-    this.selectTipo = page.locator('#type');
-    this.selectContaOrigem = page.locator('#fromAccountId');
-    this.botaoAbrir = page.getByRole('button', { name: 'Open New Account' });
+    this.overviewHeading = page.getByRole('heading', { name: 'Accounts Overview' });
+    this.accountOpenedHeading = page.getByRole('heading', { name: 'Account Opened!' });
+    this.newAccountNumber = page.locator('#newAccountId');
+    this.accountTypeDetail = page.locator('#accountType');
+    this.typeSelect = page.locator('#type');
+    this.fromAccountSelect = page.locator('#fromAccountId');
+    this.openAccountButton = page.getByRole('button', { name: 'Open New Account' });
   }
 
-  async abrirResumo(): Promise<void> {
+  async openOverview(): Promise<void> {
     await this.page.goto('/parabank/overview.htm');
   }
 
-  contaNoResumo(id: string): Locator {
+  accountInOverview(id: string): Locator {
     return this.page.locator('#accountTable').getByRole('link', { name: id, exact: true });
   }
 
-  /** Abre uma conta e devolve o número dela. */
-  async abrirConta(tipo: TipoConta): Promise<string> {
+  /** Opens an account and returns its number. */
+  async openAccount(type: AccountType): Promise<string> {
     await this.page.goto('/parabank/openaccount.htm');
-    // As contas de origem chegam por AJAX. Sem esperar, o envio sai sem conta.
-    await expect(this.selectContaOrigem.locator('option')).not.toHaveCount(0);
-    await this.selectTipo.selectOption(tipo);
-    await this.botaoAbrir.click();
-    await expect(this.novaConta).toHaveText(/^\d+$/);
-    return this.novaConta.innerText();
+    // The source accounts load over AJAX. Without this wait, the form is sent with no account.
+    await expect(this.fromAccountSelect.locator('option')).not.toHaveCount(0);
+    await this.typeSelect.selectOption(type);
+    await this.openAccountButton.click();
+    await expect(this.newAccountNumber).toHaveText(/^\d+$/);
+    return this.newAccountNumber.innerText();
   }
 }
